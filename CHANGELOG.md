@@ -1,3 +1,20 @@
+# Změny ve verzi 1.2.3
+
+Audit a opravy z 3. prosince 2026:
+
+- Univerzální startovací tlačítko uvnitř arény: volnou hru lze zahájit i po zvětšení před startem. Ikony fullscreen a pauzy používají SVG a nevyžadují speciální znak ve fontu.
+- Panely nácviku, pauzy a výsledků mají omezenou výšku a vnitřní rolování; větší ovládací cíle a kompaktní pravidla pro nízkou obrazovku.
+- Escape funguje po kliknutí na pauzu, ale respektuje formulářová pole a otevřený potvrzovací dialog. Zvětšení a přeskočení nácviku správně vracejí fokus do hry; dokončení volné hry zaměří odvetu.
+- Analogový a dotykový vstup zachovává sílu. Diagonála na klávesnici nezrychluje postavu.
+- Pauza a přepnutí zdroje ovládání ruší rozpracované nabití všech dotčených hráčů. Odpojení gamepadu samo nevyvolá výstřel; běžné puštění A jej nadále vyvolá.
+- Nácvik vyžaduje nový výstřel po dosažení požadovaného nabití. Přesný překryv středů postav se stabilně oddělí.
+- Opožděný návrat z fullscreen ze staré aktivity nepřepíše nově zvolenou aktivitu.
+- Skrytá aréna se nevykresluje, pauza a úvod používají statický snímek, nezměněné skóre se znovu nevkládá do DOM.
+- Preference omezeného pohybu potlačuje třesení, celoplošné záblesky a dekorativní efekty bez změny fyziky.
+- Tiskový list obsahuje konkrétní zadání a otázku pro všechny tři výzvy i obě varianty účastníků.
+- Obnovené nastavení obtížnosti odpovídá popisu; po návratu gamepadu se odstraní staré hlášení odpojení.
+- Regresní testy herních stavů, statická integrita souborů a automatické testy na GitHubu. Browserový test rozšířen o skóre, fullscreen start, tisková zadání a dosažitelnost odvety.
+
 # Změny ve verzi 1.2.2
 
 Datum přípravy: 19. listopadu 2026.
