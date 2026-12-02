@@ -52,8 +52,7 @@
 .game-frame canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 .touch-guide{display:none;padding:9px 12px;text-align:center;border-radius:10px;background:#1d2b3e;color:#8ff4dd;font-weight:800;font-size:12px;margin:9px 0 0}
 .touch-device .touch-guide{display:block}
-.touch-start-button{display:none!important;margin:15px auto 0;max-width:330px;justify-content:center}
-.touch-device .touch-start-button{display:flex!important}
+.touch-start-button{display:flex!important;margin:15px auto 0;max-width:330px;justify-content:center}
 .touch-device .center-message .message-control{display:none}
 .touch-target{position:absolute;z-index:4;pointer-events:none;width:42px;height:42px;border-radius:50%;border:3px solid #82f5dd;box-shadow:0 0 10px #5aeddcb9,inset 0 0 9px #6dedc488;background:radial-gradient(circle,#6effdd58 0 4px,transparent 5px);transform:translate(-50%,-50%);opacity:.75}
 .touch-target.charging{background:conic-gradient(#87fbdf var(--charge-progress,0%),#172640b8 0);border-color:#fff0ae;box-shadow:0 0 14px #ffeca8}
@@ -173,11 +172,39 @@ body.workshop-playing .settings h1,body.workshop-playing .settings>.lead{display
 @media(max-width:900px) and (orientation:portrait){
  body.touch-device>#gameFrame.immersive-mode #scoreboard{left:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-bottom))}
 }
+/* Dialogy se vejdou pod skóre také v nízké či otočené aréně. */
+#gameFrame{--overlay-top:calc(var(--score-top) + var(--score-height) + 10px);--overlay-bottom:10px}
+#gameFrame .center-message,#gameFrame .end-card,#gameFrame .paused-card{
+ top:calc((100% + var(--overlay-top) - var(--overlay-bottom)) / 2);
+ max-height:calc(100% - var(--overlay-top) - var(--overlay-bottom));
+ overflow-y:auto;overscroll-behavior:contain;touch-action:auto;scrollbar-width:thin;
+}
+#gameFrame .tutorial-card{
+ top:var(--overlay-top);left:auto;right:12px;width:min(340px,calc(100% - 24px));max-width:calc(100% - 24px);
+ max-height:calc(100% - var(--overlay-top) - var(--overlay-bottom));
+ overflow-y:auto;overscroll-behavior:contain;touch-action:auto;scrollbar-width:thin;
+}
+#gameFrame .tutorial-card h3{font-size:clamp(13px,1.8vw,19px)}
+#gameFrame .tutorial-card p{font-size:12px;line-height:1.5}
+#gameFrame .tutorial-skip{min-height:44px;font-size:12px;padding:8px 0}
+.arena-actions{flex-shrink:0}.icon-button{width:44px;height:44px;flex-shrink:0}
+.icon-button svg,.immersive-controls svg{width:21px;height:21px;display:block}.icon-button:disabled,.immersive-controls button:disabled{opacity:.45;cursor:default}
+@media(max-height:520px),(max-width:520px){
+ #gameFrame .center-message,#gameFrame .end-card,#gameFrame .paused-card{padding:12px 14px;border-radius:13px}
+ #gameFrame .end-card h3,#gameFrame .paused-card h3{font-size:22px;line-height:1.2;margin:7px 0}
+ #gameFrame .end-card p,#gameFrame .paused-card p{font-size:12px;line-height:1.4;margin:8px 0 12px}
+ #gameFrame .end-card .result-ranking{gap:4px;margin-bottom:12px}
+ #gameFrame .end-card .result-ranking>div{padding:6px 9px;font-size:12px}
+ #gameFrame .end-card .result-ranking strong{font-size:16px}
+ #gameFrame .center-message .primary-button,#gameFrame .end-card .primary-button,#gameFrame .paused-card .primary-button{min-height:44px;padding:10px 12px;font-size:13px;letter-spacing:.3px}
+ #gameFrame .tutorial-card{padding:12px 14px}
+ #gameFrame .tutorial-track{margin:7px 0}
+}
 @media print{
  @page{size:A4 portrait;margin:15mm}
  html,body{background:#fff!important;color:#111!important;margin:0!important;height:auto!important;overflow:visible!important}
  body>*{display:none!important}body>.print-sheet{display:block!important;font:12pt Arial,sans-serif;color:#111}
- .print-sheet h1{font-size:23pt;margin:0 0 8mm}.print-sheet h2{font-size:15pt;margin:0 0 6mm}.print-sheet p{font-size:11pt;line-height:1.5;margin:0 0 6mm}.print-sheet .print-box{border:1pt solid #333;min-height:53mm;padding:4mm;margin-bottom:5mm;break-inside:avoid}.print-sheet .print-box b{font-size:12pt}.print-sheet .print-box small{display:block;margin-top:2mm;color:#444;font-size:10pt}.print-sheet footer{font-size:9pt;margin-top:5mm}
+ .print-sheet h1{font-size:20pt;margin:0 0 3mm}.print-sheet h2{font-size:14pt;margin:0 0 4mm}.print-sheet p{font-size:10.5pt;line-height:1.4;margin:0 0 4mm}.print-sheet #printScenario{font-weight:bold}.print-sheet .print-question{font-size:10pt}.print-sheet .print-box{border:1pt solid #333;min-height:49mm;padding:4mm;margin-bottom:4mm;break-inside:avoid}.print-sheet .print-box b{font-size:12pt}.print-sheet .print-box small{display:block;margin-top:2mm;color:#444;font-size:10pt}.print-sheet footer{font-size:9pt;margin-top:3mm}
 }
 </style>
 </head>
@@ -185,7 +212,7 @@ body.workshop-playing .settings h1,body.workshop-playing .settings>.lead{display
 <div class="app-shell">
 <header class="masthead">
 <div class="brand"><div aria-hidden="true" class="brand-mark"><span></span><span></span></div><div><strong>PULZÍCI<span class="brand-star">*</span></strong><small>ZAHRAJ SI SVŮJ PŘÍBĚH</small></div></div>
-<div class="top-right"><span class="state"><span class="pulse-dot"></span> TVŮRČÍ DÍLNA · v1.2.2</span><span class="connection">BEZ REGISTRACE</span></div>
+<div class="top-right"><span class="state"><span class="pulse-dot"></span> TVŮRČÍ DÍLNA · v1.2.3</span><span class="connection">BEZ REGISTRACE</span></div>
 </header>
 <nav class="experience-tabs" aria-label="Způsob hraní"><button type="button" class="experience-tab" id="workshopTab" aria-pressed="true">Tvůrčí dílna</button><button type="button" class="experience-tab" id="freePlayTab" aria-pressed="false">Volná hra</button></nav>
 <section class="workshop" id="workshop" aria-label="Průvodce tvůrčí dílnou"><div id="workshopContent"></div></section>
@@ -218,7 +245,7 @@ body.workshop-playing .settings h1,body.workshop-playing .settings>.lead{display
 <div class="sidebar-foot"><span>Vlastní styl a mechaniky</span><span>•</span><span>Offline na místním PC</span></div>
 </aside>
 <section aria-label="Herní aréna" class="play-area">
-<div class="arena-header"><div><span class="eyebrow-mini">ARÉNA / <span id="modeTitle">NÁRAZOVKA</span></span><h2>CHAOS MÁ SVÁ PRAVIDLA.</h2></div><div class="arena-actions"><button aria-label="Zapnout nebo vypnout zvuk" class="icon-button" id="soundButton" title="Vypnout zvuk">♫</button><button aria-label="Celá obrazovka" class="icon-button" id="fullscreenButton" title="Celá obrazovka">⛶</button><button aria-label="Pozastavit nebo pokračovat" class="icon-button" id="pauseButton" title="Pauza">Ⅱ</button></div></div>
+<div class="arena-header"><div><span class="eyebrow-mini">ARÉNA / <span id="modeTitle">NÁRAZOVKA</span></span><h2>CHAOS MÁ SVÁ PRAVIDLA.</h2></div><div class="arena-actions"><button aria-label="Zapnout nebo vypnout zvuk" class="icon-button" id="soundButton" title="Vypnout zvuk">♫</button><button aria-label="Celá obrazovka" class="icon-button" id="fullscreenButton" title="Celá obrazovka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg></button><button aria-label="Pozastavit hru" class="icon-button" id="pauseButton" title="Pozastavit hru" disabled>Ⅱ</button></div></div>
 <button type="button" id="mobileExpandButton" class="mobile-expand-button">&#x26F6; ZVĚTŠIT A HRÁT</button>
 <p class="mobile-install-tip" id="mobileInstallTip">Na iPhonu: pro hraní bez lišt Safari zvol Sdílet → Přidat na plochu a hru spusť ikonou.</p>
 <div class="game-frame" id="gameFrame">
@@ -234,7 +261,7 @@ body.workshop-playing .settings h1,body.workshop-playing .settings>.lead{display
 <div class="message-title">PŘIPRAV SE NA SOUBOJ!</div>
 <div class="message-sub">Pohybuj se, podrž akci a pusť ji. Krátký nácvik tě to naučí přímo ve hře. Potom máš 90 sekund na vítězství.</div>
 <div class="message-control"><span class="keycap">↑</span><span class="keycap">←</span><span class="keycap">↓</span><span class="keycap">→</span> POHYB <span class="keycap wide">MEZERNÍK</span> DRŽ &amp; PUSŤ</div>
-<button id="touchStartButton" class="primary-button touch-start-button" type="button">▶ HRÁT NA TELEFONU</button>
+<button id="touchStartButton" class="primary-button touch-start-button" type="button">▶ SPUSTIT HRU</button>
 </div>
 <div class="tutorial-card hidden" id="tutorialCard" aria-live="polite">
  <div class="tutorial-top"><span id="tutorialStep">KROK 1 / 3</span><span>ÚVODNÍ NÁCVIK</span></div>
@@ -256,7 +283,7 @@ body.workshop-playing .settings h1,body.workshop-playing .settings>.lead{display
 <footer class="site-footer footer-note">PULZÍCI · ZAHRAJ SI SVŮJ PŘÍBĚH <span>•</span> PRACOVNÍ VERZE PRO JUNIORFEST <span>•</span> Příběhy tvoříte na papíře. Aplikace je neukládá.</footer>
 </div>
 <dialog class="switch-dialog" id="switchDialog" aria-labelledby="switchTitle"><h2 id="switchTitle">Ukončit rozpracovanou aktivitu?</h2><p>Dosavadní postup se v této aktivitě zruší. Můžete se k ní později vrátit od začátku.</p><div class="workshop-actions"><button type="button" class="secondary-button" id="cancelSwitch">Zůstat tady</button><button type="button" class="primary-button" id="confirmSwitch">Ukončit a přepnout</button></div></dialog>
-<section class="print-sheet" id="printSheet" aria-label="Pracovní list pro tisk"><h1>PULZÍCI</h1><h2>Zahraj si svůj příběh</h2><p id="printScenario">Tři obrázky pro tvůj příběh</p><p>Nakresli příběh nebo do polí rozmísti vlastní papírové postavy. Na konci vysvětli, jak spolu scény souvisejí.</p><div class="print-box"><b>1 · Začátek</b><small>Co postava chtěla?</small></div><div class="print-box"><b>2 · Problém</b><small>Co se stalo?</small></div><div class="print-box"><b>3 · Řešení</b><small>Co by mohla udělat jinak?</small></div><footer>JUNIORFEST · PULZÍCI · Pracovní list pro rodinu i jednotlivce · 2027</footer></section>
+<section class="print-sheet" id="printSheet" aria-label="Pracovní list pro tisk"><h1>PULZÍCI</h1><h2>Zahraj si svůj příběh</h2><p id="printScenario">Tři obrázky pro tvůj příběh</p><p id="printTask">Nakresli příběh nebo do polí rozmísti vlastní papírové postavy. Na konci vysvětli, jak spolu scény souvisejí.</p><p class="print-question"><strong>Otázka k výzvě: </strong><span id="printQuestion">Co by postava mohla udělat jinak?</span></p><div class="print-box"><b>1 · Začátek</b><small>Co postava chtěla?</small></div><div class="print-box"><b>2 · Problém</b><small>Co se stalo?</small></div><div class="print-box"><b>3 · Řešení</b><small>Co by mohla udělat jinak?</small></div><footer>JUNIORFEST · PULZÍCI · Pracovní list pro rodinu i jednotlivce · 2027</footer></section>
 <script>
 // PULZICI / original 2D arcade physics - no external assets, libraries or network calls.
 const WORLD = Object.freeze({w:1100,h:680,cx:550,cy:340});
@@ -274,9 +301,10 @@ function length(x,y) {return Math.hypot(x,y);}
 function unit(x,y) {const l=length(x,y)||1;return {x:x/l,y:y/l};}
 function distance(a,b) {return Math.hypot(a.x-b.x,a.y-b.y);}
 function circleCollision(a,b,restitution=0.84) {
- const dx=b.x-a.x,dy=b.y-a.y,dist=Math.max(.0001,Math.hypot(dx,dy)), overlap=(a.r+b.r)-dist;
+ const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy), overlap=(a.r+b.r)-dist;
  if(overlap<=0) return 0;
- const nx=dx/dist,ny=dy/dist,ma=a.mass||1,mb=b.mass||1, invA=1/ma,invB=1/mb, sum=invA+invB;
+ // Stejný střed může vzniknout při návratu do arény; zvolíme stabilní osu oddělení.
+ const nx=dist>1e-8?dx/dist:1,ny=dist>1e-8?dy/dist:0,ma=a.mass||1,mb=b.mass||1, invA=1/ma,invB=1/mb, sum=invA+invB;
  a.x-=nx*overlap*invA/sum;a.y-=ny*overlap*invA/sum;
  b.x+=nx*overlap*invB/sum;b.y+=ny*overlap*invB/sum;
  const relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
@@ -359,12 +387,13 @@ function botInput(g,p,dt) {
 }
 function movePlayer(g,p,input,dt) {
  if(p.respawn>0) {p.respawn-=dt;if(p.respawn<=0){const pos=SPAWNS[p.id];p.x=pos[0];p.y=pos[1];p.vx=0;p.vy=0;p.invuln=1.7;p.lastHit=-1;p.hitAge=999;}return;}
- const d=unit(input.x||0,input.y||0), moving=Math.hypot(input.x||0,input.y||0)>.08;
+ const inputX=Number.isFinite(input.x)?clamp(input.x,-1,1):0,inputY=Number.isFinite(input.y)?clamp(input.y,-1,1):0;
+ const magnitude=Math.min(1,Math.hypot(inputX,inputY)),d=unit(inputX,inputY),moving=magnitude>.08;
  if(moving){p.aimX=d.x;p.aimY=d.y;}
  p.invuln=Math.max(0,p.invuln-dt);p.cooldown=Math.max(0,p.cooldown-dt);p.hitAge+=dt;
  let accel=620*(Number.isFinite(input.botSpeed)?clamp(input.botSpeed,.15,1):1);
  if(input.action){p.charge=Math.min(1.1,p.charge+dt);accel*=.68;}
- p.vx+=d.x*accel*dt;p.vy+=d.y*accel*dt;
+ p.vx+=d.x*accel*dt*magnitude;p.vy+=d.y*accel*dt*magnitude;
  if(input.action && !p.actionWasDown && p.cooldown<=0){p.attached=nearestAnchor(p,g.anchors,155);}
  if(input.action && p.attached>=0) {
   const a=g.anchors[p.attached],dx=p.x-a.x,dy=p.y-a.y,dist=Math.hypot(dx,dy)||1;
@@ -524,8 +553,12 @@ const difficultyHints={
 };
 let game=createGame('ring',1,difficultySelect.value),started=false,paused=false;
 let lastFrame=0,accumulator=0,lastUI=0,enabledSound=true,audioCtx=null;
-let tutorialCompleted=false,tutorialStage=0,tutorialStart={x:0,y:0};
-let padSlots={0:null,1:null,2:null,3:null};
+let lastScoreMarkup='',lastRenderedGame=null,lastRenderedPhase='',lastRenderedPaused=null,arenaWasVisible=false;
+const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion=motionPreference.matches;
+motionPreference.addEventListener?.('change',e=>{reducedMotion=e.matches;lastRenderedGame=null;});
+let tutorialCompleted=false,tutorialStage=0,tutorialLaunchBaseline=0,tutorialStart={x:0,y:0};
+let padSlots={0:null,1:null,2:null,3:null},inputSources={};
 const keys=new Set();
 const WORKSHOP_SCENARIOS=Object.freeze([
  {id:'perspectives',title:'Jeden okamžik, dva pohledy',summary:'Vyprávějte jednu událost očima dvou různých Pulzíků.',observe:'Všimni si chvíle, kdy stejná událost pomohla jednomu Pulzíkovi a zkomplikovala situaci druhému.',second:'Podívej se na stejný typ situace očima druhé postavy.',reflect:'Jak by stejnou chvíli popsaly dvě různé postavy? Co každá z nich chtěla?',create:'Nakreslete jeden příběh ve třech scénách. Potom ho krátce vyprávějte za dvě různé postavy.',solo:'Nakresli jeden příběh ve třech scénách. Potom ho krátce vyprávěj za dvě různé postavy.'},
@@ -534,7 +567,7 @@ const WORKSHOP_SCENARIOS=Object.freeze([
 ]);
 let experience='workshop';
 const workshopState={mode:'family',scenario:'perspectives',stage:'setup',round:1,transitioning:false,results:[]};
-let lastFreeHumanCount='1',pendingExperience=null,switchWasPaused=false;
+let lastFreeHumanCount='1',pendingExperience=null,switchWasPaused=false,transitionVersion=0;
 function currentScenario(){return WORKSHOP_SCENARIOS.find(s=>s.id===workshopState.scenario)||WORKSHOP_SCENARIOS[0];}
 function familyWorkshop(){return workshopState.mode==='family';}
 function workshopRoundActive(){return experience==='workshop'&&workshopState.stage==='playing';}
@@ -567,7 +600,7 @@ window.addEventListener('orientationchange',()=>requestAnimationFrame(resizeImme
 window.visualViewport?.addEventListener('resize',()=>requestAnimationFrame(resizeImmersive),{passive:true});
 window.visualViewport?.addEventListener('scroll',()=>requestAnimationFrame(resizeImmersive),{passive:true});
 function enterImmersive(tryNative=true){
- if(immersiveMode){resizeImmersive();return;}
+ if(immersiveMode){resizeImmersive();canvas.focus({preventScroll:true});return;}
  immersiveScrollY=window.scrollY;
  immersiveOrigin=gameFrame.parentNode;
  immersiveAfter=gameFrame.nextSibling;
@@ -578,6 +611,7 @@ function enterImmersive(tryNative=true){
  document.body.appendChild(gameFrame);
  gameFrame.classList.add('immersive-mode');
  resetTouch();resizeImmersive();
+ canvas.focus({preventScroll:true});
  requestAnimationFrame(resizeImmersive);
  // Rozšířené zobrazení zůstává k dispozici i bez povolení Fullscreen API.
  if(tryNative&&!isiPhone&&gameFrame.requestFullscreen&&document.fullscreenEnabled&&window.matchMedia('(orientation:landscape)').matches){
@@ -605,11 +639,23 @@ document.addEventListener('fullscreenchange',()=>{
  if(document.fullscreenElement===gameFrame){immersiveNative=true;}
  else if(immersiveNative){immersiveNative=false;if(immersiveMode)exitImmersive(true);}
 });
+function resetPlayerActions(players=game.players){
+ let repeatTutorialCharge=false;
+ for(const p of players){
+  if(p.id===0&&game.phase==='tutorial'&&tutorialStage===2&&p.actionWasDown)repeatTutorialCharge=true;
+  p.actionWasDown=false;p.charge=0;p.attached=-1;p.botAction=false;p.botHoldTime=0;
+ }
+ if(repeatTutorialCharge){tutorialStage=1;updateTutorialUI();}
+}
+function setInputSource(p,source){
+ if(inputSources[p.id]!==undefined&&inputSources[p.id]!==source)resetPlayerActions([p]);
+ inputSources[p.id]=source;
+}
 function resetTouch(clearGoal=true,cancelCharge=true){
  touchControl.id=null;touchControl.pressed=false;
  if(clearGoal){touchControl.goal=false;touchTarget.classList.add('hidden');}
  if(cancelCharge&&game?.players?.[0]){
-  const p=game.players[0];p.actionWasDown=false;p.charge=0;p.attached=-1;
+  resetPlayerActions([game.players[0]]);
  }
 }
 function pointInWorld(e){
@@ -649,7 +695,9 @@ function updatePadStatus(){
  const pads=connectedPads();gamepadsStatus.textContent=`🎮 OVLADAČE: ${pads.length}`;
  if(started&&game.phase==='playing'&&!paused){
   const needs=game.players.filter((p,i)=>i>=1&&p.human);
-  if(needs.some(p=>!pads.some(entry=>entry.index===padSlots[p.id]))) statusText.textContent='Ovladač odpojen: hráče dočasně nahradil bot.';
+  const notice='Ovladač odpojen: hráče dočasně nahradil bot.';
+  if(needs.some(p=>!pads.some(entry=>entry.index===padSlots[p.id])))statusText.textContent=notice;
+  else if(statusText.textContent===notice)statusText.textContent='Ovladače jsou připojené. Pokračujeme ve hře.';
  }
 }
 function audioReady(){
@@ -683,19 +731,19 @@ function soundEffect(entry){
 }
 function playSounds(){for(const sound of game.sounds.splice(0,14))soundEffect(sound);}
 function startGame({forceTutorial=false,skipTutorial=false}={}){
- if(experience==='workshop'&&(!workshopRoundActive()||workshopState.transitioning))return;
+ if(workshopState.transitioning||(experience==='workshop'&&!workshopRoundActive()))return;
  const requested=workshopRoundActive()?1:clamp(Number(humanCount.value)||1,1,4);
  const pads=connectedPads(),humans=Math.min(requested,1+pads.length);
  padSlots={0:null,1:null,2:null,3:null};
  if(pads.length>=requested){for(let i=0;i<requested;i++)padSlots[i]=pads[i].index;}
  else {for(let i=1;i<humans;i++)padSlots[i]=pads[i-1].index;}
- game=createGame('ring',humans,difficultySelect.value);started=true;paused=false;keys.clear();accumulator=0;
+ game=createGame('ring',humans,difficultySelect.value);inputSources={};started=true;paused=false;keys.clear();accumulator=0;
  const needsTutorial=forceTutorial||(!tutorialCompleted&&!skipTutorial);
  game.phase=needsTutorial?'tutorial':'countdown';game.countdown=3.15;
  introMessage.classList.add('hidden');endCard.classList.add('hidden');pausedCard.classList.add('hidden');
  tutorialCard.classList.toggle('hidden',!needsTutorial);
  countdownOverlay.classList.toggle('hidden',needsTutorial);
- if(needsTutorial){tutorialStage=0;tutorialStart={x:game.players[0].x,y:game.players[0].y};updateTutorialUI();}
+ if(needsTutorial){tutorialStage=0;tutorialLaunchBaseline=0;tutorialStart={x:game.players[0].x,y:game.players[0].y};updateTutorialUI();}
  else countdownNumber.textContent='3';
  statusText.textContent=needsTutorial?'Nácvik: učíme se pohyb, nabití a výstřel.':'Připraveno! Za chvíli začneme.';
  if(humans<requested)statusText.textContent='Chybí ovladače, volná místa hrají boti.';
@@ -713,9 +761,10 @@ function beginMatch(){
 function startCountdown(){
  if(game.phase==='countdown'||game.phase==='playing'||game.phase==='ended')return;
  tutorialCompleted=true;game.phase='countdown';game.countdown=3.12;
- keys.clear();game.players.forEach(p=>p.actionWasDown=false);
+ keys.clear();resetTouch();resetPlayerActions();
  tutorialCard.classList.add('hidden');countdownOverlay.classList.remove('hidden');countdownNumber.textContent='3';
  statusText.textContent='Nácvik hotov! Za 3 sekundy začíná ostrý zápas.';game.sounds.push({kind:'tutorial'});
+ canvas.focus({preventScroll:true});
 }
 function updateTutorialUI(){
  const steps=touchDevice?[
@@ -736,8 +785,8 @@ function progressTutorial(){
  if(game.phase!=='tutorial')return;
  const p=game.players[0];
  if(tutorialStage===0&&Math.hypot(p.x-tutorialStart.x,p.y-tutorialStart.y)>42){tutorialStage=1;updateTutorialUI();game.sounds.push({kind:'tutorial'});}
- if(tutorialStage===1&&p.charge>=.48){tutorialStage=2;updateTutorialUI();game.sounds.push({kind:'tutorial'});}
- if(tutorialStage===2&&p.charges>0)startCountdown();
+ if(tutorialStage===1&&p.charge>=.48){tutorialLaunchBaseline=p.charges;tutorialStage=2;updateTutorialUI();game.sounds.push({kind:'tutorial'});}
+ if(tutorialStage===2&&p.charges>tutorialLaunchBaseline)startCountdown();
 }
 function startFromControl(forceTutorial=false){
  if(experience==='workshop'&&!workshopRoundActive())return;
@@ -753,15 +802,16 @@ function pauseToggle(force){
  if(!started||game.phase==='ended'||(experience==='workshop'&&!workshopRoundActive()))return;
  const next=typeof force==='boolean'?force:!paused;
  if(next===paused)return;
- paused=next;keys.clear();if(paused)resetTouch();
+ paused=next;keys.clear();if(paused){resetTouch();resetPlayerActions();}
  pausedCard.classList.toggle('hidden',!paused);
- if(paused){tutorialCard.classList.add('hidden');countdownOverlay.classList.add('hidden');}
+ if(paused){tutorialCard.classList.add('hidden');countdownOverlay.classList.add('hidden');$('#resumeButton').focus({preventScroll:true});}
  else{
   tutorialCard.classList.toggle('hidden',game.phase!=='tutorial');
   countdownOverlay.classList.toggle('hidden',game.phase!=='countdown');
   accumulator=0;lastFrame=performance.now();canvas.focus({preventScroll:true});
  }
  statusText.textContent=paused?'Hra pozastavena':'Pokračujeme!';
+ syncPauseControls();
 }
 $('#pauseButton').addEventListener('click',()=>pauseToggle());
 $('#resumeButton').addEventListener('click',()=>pauseToggle(false));
@@ -783,12 +833,14 @@ $('#soundButton').addEventListener('click',()=>{
 $('#soundButton').setAttribute('aria-pressed','true');
 const gameKeys=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 function isTextField(target){return target instanceof Element&&Boolean(target.closest('input,select,textarea,button,[contenteditable="true"],[role="textbox"]'));}
-function controlsActive(e){return started&&game.phase!=='ended'&&!isTextField(e.target)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.isComposing;}
+function isEditableField(target){return target instanceof Element&&Boolean(target.closest('input,select,textarea,[contenteditable="true"],[role="textbox"]'));}
+function controlsActive(e){return started&&game.phase!=='ended'&&pendingExperience===null&&!$('#switchDialog').open&&!isTextField(e.target)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.isComposing;}
 function handleGameKeydown(e){
- if(!controlsActive(e))return;
  if(e.code==='Escape'){
+  if(!started||game.phase==='ended'||pendingExperience!==null||$('#switchDialog').open||isEditableField(e.target)||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
   e.preventDefault();e.stopPropagation();if(!e.repeat)pauseToggle();return;
  }
+ if(!controlsActive(e))return;
  if(!gameKeys.has(e.code))return;
  e.preventDefault();e.stopPropagation();
  if(!paused&&(game.phase==='playing'||game.phase==='tutorial'))keys.add(e.code);
@@ -834,14 +886,21 @@ canvas.addEventListener('lostpointercapture',e=>{
  if(e.pointerId===touchControl.id)resetTouch(true,true);
 });
 humanCount.addEventListener('change',()=>{if(started&&!paused)canvas.focus({preventScroll:true});});
+function syncDifficultySelection(applyToGame=false){
+ const selected=started&&!applyToGame?game.difficulty:difficultySelect.value;
+ const level=DIFFICULTY_SETTINGS[selected]?selected:'easy';
+ difficultySelect.value=level;difficultyDescription.textContent=difficultyHints[level];
+ if(!started||applyToGame)game.difficulty=level;
+ return level;
+}
 difficultySelect.addEventListener('change',()=>{
- const level=DIFFICULTY_SETTINGS[difficultySelect.value]?difficultySelect.value:'easy';
- difficultyDescription.textContent=difficultyHints[level];
- game.difficulty=level;
+ const level=syncDifficultySelection(true);
  game.players.forEach(p=>{p.botThink=0;p.botHoldTime=0;p.botRestTime=.4;p.botAction=false;});
  if(started)statusText.textContent='Obtížnost botů: '+DIFFICULTY_SETTINGS[level].label+'.';
  if(started&&!paused)canvas.focus({preventScroll:true});
 });
+syncDifficultySelection();
+window.addEventListener('pageshow',()=>syncDifficultySelection());
 window.addEventListener('gamepadconnected',updatePadStatus);
 window.addEventListener('gamepaddisconnected',updatePadStatus);
 function keyboardInput(i){
@@ -859,11 +918,17 @@ function pollInputs(){
   const slot=padSlots[i],pad=slot===null?null:allPads[slot];
   if(i===0){
    const kb=keyboardInput(i);
-   if(keys.size>0&&touchControl.goal){touchControl.goal=false;touchTarget.classList.add('hidden');}
-   if(pad?.connected){const gp=gamepadInput(pad);
-    if(Math.hypot(gp.x,gp.y)>.12||gp.action){touchControl.goal=false;touchTarget.classList.add('hidden');return gp;}}
-   return touchControl.goal?touchInput(p):kb;
+   if(keys.size>0){if(touchControl.goal)resetTouch();setInputSource(p,'keyboard');return kb;}
+   const padSource=`gamepad:${slot}`,gp=pad?.connected?gamepadInput(pad):null;
+   if(gp&&(Math.hypot(gp.x,gp.y)>.12||gp.action)){
+    if(touchControl.goal)resetTouch();setInputSource(p,padSource);return gp;
+   }
+   if(touchControl.goal){setInputSource(p,'touch');return touchInput(p);}
+   // Neutrální páčka po puštění A pořád patří témuž vstupu a musí provést výstřel.
+   if(gp&&inputSources[p.id]===padSource){setInputSource(p,padSource);return gp;}
+   setInputSource(p,'keyboard');return kb;
   }
+  setInputSource(p,pad?.connected?`gamepad:${slot}`:'bot');
   return pad?.connected?gamepadInput(pad):botInput(game,p,1/60);
  });
 }
@@ -916,8 +981,8 @@ function drawAnchors(g,t){for(const a of g.anchors){
 function drawBall(g,t){const b=g.ball;ctx.save();ctx.shadowBlur=26;ctx.shadowColor='#ffdf96';const gr=ctx.createRadialGradient(b.x-7,b.y-9,3,b.x,b.y,b.r+4);gr.addColorStop(0,'#fffff1');gr.addColorStop(.4,'#ffe3a6');gr.addColorStop(1,'#e88c5a');fillCircle(b.x,b.y,b.r,gr);ctx.shadowBlur=0;strokeCircle(b.x,b.y,b.r+7+Math.sin(t*8)*3,'#ffe3aa70',2);ctx.restore();}
 function drawTethers(g,t){g.players.forEach(p=>{if(p.attached<0||p.respawn>0)return;const a=g.anchors[p.attached];ctx.save();ctx.strokeStyle=p.color;ctx.lineWidth=5;ctx.shadowColor=p.color;ctx.shadowBlur=18;ctx.setLineDash([12,7]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+p.x)/2+Math.sin(t*10)*6,(a.y+p.y)/2-7,p.x,p.y);ctx.stroke();ctx.restore();});}
 function drawBlob(p,t){if(p.respawn>0)return;
- const blink=Math.sin(t*1.33+p.id*4.7)>.992,aim=unit(p.aimX,p.aimY);
- ctx.save();ctx.globalAlpha=p.invuln>0?.8+.15*Math.sin(t*18):1;
+ const blink=!reducedMotion&&Math.sin(t*1.33+p.id*4.7)>.992,aim=unit(p.aimX,p.aimY);
+ ctx.save();ctx.globalAlpha=p.invuln>0?(reducedMotion?.85:.8+.15*Math.sin(t*18)):1;
  const ns=p.nodes,first=ns[0],last=ns[ns.length-1];
  ctx.beginPath();ctx.moveTo((last.x+first.x)/2,(last.y+first.y)/2);
  for(let i=0;i<ns.length;i++){const n=ns[i],next=ns[(i+1)%ns.length];ctx.quadraticCurveTo(n.x,n.y,(n.x+next.x)/2,(n.y+next.y)/2);}
@@ -949,13 +1014,14 @@ function drawFloaters(g){for(const f of g.floaters){
 function drawParticles(g){for(const p of g.particles){ctx.save();ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.shadowColor=p.color;ctx.shadowBlur=9;fillCircle(p.x,p.y,p.size*(.5+.5*clamp(p.life/p.max,0,1)),p.color);ctx.restore();}}
 function draw(g,time){
  ctx.save();ctx.clearRect(0,0,canvas.width,canvas.height);
- if(g.shake>.05)ctx.translate((Math.random()-.5)*g.shake*2,(Math.random()-.5)*g.shake*2);
+ if(!reducedMotion&&g.shake>.05)ctx.translate((Math.random()-.5)*g.shake*2,(Math.random()-.5)*g.shake*2);
+ if(reducedMotion)time=0;
  backdrop(time);arena(g,time);drawAnchors(g,time);
- drawTethers(g,time);drawRings(g);drawParticles(g);
+ drawTethers(g,time);if(!reducedMotion){drawRings(g);drawParticles(g);}
  const drawOrder=[...g.players].sort((a,b)=>a.y-b.y);
  drawOrder.forEach(p=>drawBlob(p,time));drawFloaters(g);
  ctx.restore();
- $('#impactFlash').style.opacity=String(clamp(g.flash,0,.25));
+ $('#impactFlash').style.opacity=String(reducedMotion?0:clamp(g.flash,0,.25));
 }
 
 function fmtScore(v,mode){return mode==='hill'?String(Math.floor(v)):String(Math.round(v));}
@@ -993,16 +1059,29 @@ function workshopResultsMarkup(){
  }).join('');
  return `<div class="workshop-results ${rounds.length===1?'single':''}">${cards}</div><p class="results-note">Každé kolo má vlastní skóre. ${familyWorkshop()?'P1 ovládá vždy právě hrající člověk; po prvním kole se role vymění.':'Ve druhém kole začínáš znovu od nuly.'}</p>`;
 }
+function syncPauseControls(){
+ const available=started&&game.phase!=='ended'&&(experience==='free'||workshopRoundActive());
+ const state=`${available}:${paused}`;
+ for(const button of [$('#pauseButton'),$('#immersivePause')]){
+  if(button.dataset.pauseState===state)continue;
+  button.dataset.pauseState=state;button.disabled=!available;
+  const label=paused?'Pokračovat ve hře':'Pozastavit hru';
+  button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(paused));
+  button.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${paused?'<path d="M7 4v16l13-8z"/>':'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'}</svg>`;
+ }
+}
 function renderHUD(){
+ syncPauseControls();
  $('#roundLabel').textContent=workshopRoundActive()?`${workshopState.round} / 2`:'01';
  if(game.phase==='tutorial')timer.textContent='NÁCVIK';
  else if(game.phase==='countdown')timer.textContent='00:03';
  else {const seconds=Math.ceil(game.remaining);timer.textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;}
  const top=Math.max(...game.players.map(p=>p.score));
- scoreboard.innerHTML=game.players.map(p=>{
+ const scoreMarkup=game.players.map(p=>{
   const leader=top>0&&p.score===top;
   return `<div class="player-stat ${leader?'leader':''}" style="--player-color:${p.color}" aria-label="${playerLabel(p)}, Pulzík ${p.id+1}, ${controlLabel(p)}, ${scoreWords(Math.round(p.score))}"><div class="stat-name"><b>${playerLabel(p)}</b></div><b class="stat-score">${Math.round(p.score)} <small>b.</small></b></div>`;
  }).join('');
+ if(scoreMarkup!==lastScoreMarkup){scoreboard.innerHTML=scoreMarkup;lastScoreMarkup=scoreMarkup;}
  gameToast.textContent=game.bannerTimer>0?game.banner:'';
  gameToast.classList.toggle('visible',game.bannerTimer>0&&started&&!paused&&game.phase==='playing');
 }
@@ -1016,6 +1095,7 @@ function showResult(){
  $('#resultRanking').innerHTML=resultRowsMarkup(sorted);
  endCard.classList.remove('hidden');countdownOverlay.classList.add('hidden');
  statusText.textContent='Zápas skončil. Jedno kliknutí a hraje se znovu.';
+ $('#playAgainButton').focus({preventScroll:true});
 }
 function workshopSteps(){
  const index={setup:0,briefing:1,playing:1,swap:1,reflect:2,story:3,done:4}[workshopState.stage]??0;
@@ -1034,6 +1114,8 @@ function renderWorkshop(focus=true){
  humanCount.value='1';
  const s=currentScenario(),family=familyWorkshop(),stage=workshopState.stage;
  $('#printScenario').textContent=s.title+' · '+(family?'Tvoříme spolu':'Tvořím sám');
+ $('#printTask').textContent=family?s.create:s.solo;
+ $('#printQuestion').textContent=s.reflect;
  if(playing){
   $('#sessionTitle').textContent=`${s.title} · kolo ${workshopState.round} ze 2`;
   $('#sessionTask').textContent=workshopState.round===1?s.observe:s.second;
@@ -1074,25 +1156,30 @@ function beginWorkshopRound(second=false){
 }
 async function finishWorkshopRound(){
  if(workshopState.transitioning||!workshopRoundActive())return;
+ const transition=++transitionVersion;
  // Kopie dat zůstane zachovaná, i když další kolo vytvoří nové herní postavy.
  workshopState.results[workshopState.round-1]={round:workshopState.round,players:game.players.map(p=>({id:p.id,color:p.color,human:p.human,score:Math.round(p.score),label:playerLabel(p),control:controlLabel(p)}))};
  workshopState.transitioning=true;started=false;paused=false;keys.clear();resetTouch();
  tutorialCard.classList.add('hidden');countdownOverlay.classList.add('hidden');endCard.classList.add('hidden');pausedCard.classList.add('hidden');
  await exitImmersive();
+ if(transition!==transitionVersion||experience!=='workshop')return;
  workshopState.stage=workshopState.round===1?'swap':'reflect';workshopState.transitioning=false;
  renderWorkshop();
 }
 async function switchExperience(next){
+ const transition=++transitionVersion;
  if(experience==='free')lastFreeHumanCount=humanCount.value;
- started=false;paused=false;keys.clear();resetTouch();
+ workshopState.transitioning=true;started=false;paused=false;keys.clear();resetTouch();resetPlayerActions();
  await exitImmersive();
+ if(transition!==transitionVersion)return;
  experience=next;workshopState.stage='setup';workshopState.round=1;workshopState.transitioning=false;workshopState.results=[];
- game=createGame('ring',1,difficultySelect.value);accumulator=0;
+ game=createGame('ring',1,difficultySelect.value);inputSources={};accumulator=0;
  introMessage.classList.remove('hidden');endCard.classList.add('hidden');pausedCard.classList.add('hidden');tutorialCard.classList.add('hidden');countdownOverlay.classList.add('hidden');
  $('#startButton').textContent='▶ VYZKOUŠET A HRÁT';statusText.textContent='Připraveno na hru';renderHUD();renderWorkshop();
  if(next==='free')$('#startButton').focus({preventScroll:true});
 }
 function requestExperience(next,reset=false){
+ if(pendingExperience!==null||$('#switchDialog').open)return;
  if(next===experience&&!reset)return;
  const unfinished=experience==='workshop'?!['setup','done'].includes(workshopState.stage):started&&game.phase!=='ended';
  if(unfinished){
@@ -1150,8 +1237,16 @@ function loop(timestamp){
    if(game.countdown<=0)beginMatch();
   }
  }
- updateTouchGuide();playSounds();draw(game,timestamp/1000);
- if(timestamp-lastUI>120){renderHUD();updatePadStatus();lastUI=timestamp;}
+ const arenaVisible=!document.hidden&&(experience==='free'||workshopRoundActive());
+ if(arenaVisible){
+  if(started&&!paused)updateTouchGuide();
+  const moving=started&&!paused&&['playing','tutorial','countdown'].includes(game.phase);
+  if(moving||!arenaWasVisible||lastRenderedGame!==game||lastRenderedPhase!==game.phase||lastRenderedPaused!==paused){
+   draw(game,timestamp/1000);lastRenderedGame=game;lastRenderedPhase=game.phase;lastRenderedPaused=paused;
+  }
+  if(!arenaWasVisible||timestamp-lastUI>120){renderHUD();updatePadStatus();lastUI=timestamp;}
+ }
+ arenaWasVisible=arenaVisible;playSounds();
  requestAnimationFrame(loop);
 }
 

@@ -1,6 +1,6 @@
 # PULZÍCI Zahraj si svůj příběh
 
-Pracovní verze 1.2.2 pro Juniorfest. Jedna fyzikální aréna Nárazovka je doplněna průvodcem pro rodinnou tvůrčí dílnu. Volná hra zůstává dostupná samostatně.
+Pracovní verze 1.2.3 pro Juniorfest. Jedna fyzikální aréna Nárazovka je doplněna průvodcem pro rodinnou tvůrčí dílnu. Volná hra zůstává dostupná samostatně.
 
 ## Co je součástí aplikace
 
@@ -14,7 +14,7 @@ Pracovní verze 1.2.2 pro Juniorfest. Jedna fyzikální aréna Nárazovka je dop
 - Tři scénáře: **Jeden okamžik, dva pohledy**, **Změň konec příběhu**, **Nálada mění příběh**.
 - Dvě herní kola po 90 sekundách, výměna rolí nebo nový plán, reflexe, tvorba tříobrázkového příběhu na papíře a jeho představení.
 - Po každém kole přehled bodů a pořadí včetně remíz. Výsledky obou kol zůstávají dostupné při navazujícím tvoření; kola se nesčítají, protože se mohou střídat hráči.
-- Tisk jednoduchého pracovního listu přímo z obrazovky tvorby nebo dokončení.
+- Tisk pracovního listu přímo z obrazovky tvorby nebo dokončení, včetně zadání a otázky zvolené výzvy.
 - Bez účtů, backendu, online multiplayeru, zadávání jmen nebo ukládání dětských příběhů.
 
 ## Spuštění
@@ -31,7 +31,9 @@ Ve scénáři **Změň konec příběhu** vzniká pomoc a domluva postav až v t
 ## Zobrazení a ovládání
 
 - Počítač: šipky pro pohyb, mezerník pro nabití a výstřel; Esc pro pauzu.
+- Hru lze spustit tlačítkem uvnitř arény také po zvětšení. Pauza, výsledky a nácvik mají v malém prostoru vlastní rolování, aby zůstalo dostupné pokračování a odveta.
 - Gamepad: páčka pro pohyb a tlačítko A pro nabití a výstřel. Fyzická dostupnost a kompatibilita zařízení vyžaduje přejímací test.
+- Jemné vychýlení páčky a dotykové přibližování zachovávají sílu vstupu. Pauza nebo převzetí jiným zdrojem ovládání zruší nedokončené nabíjení, aby samo nezpůsobilo výstřel.
 - Mobil: klepnutí na arénu, podržení a puštění. Tlačítko zvětšení používá rozšířené zobrazení i tam, kde není nativní fullscreen dostupný.
 - Herní rám lze zavřít křížkem. Po dokončení kola dílny se aplikace vrátí k pokynům v běžné orientaci stránky.
 - Při opuštění okna nebo skrytí stránky se rozehraná hra pozastaví. Pokračování je výslovné.
@@ -39,6 +41,7 @@ Ve scénáři **Změň konec příběhu** vzniká pomoc a domluva postav až v t
 - Restart v dílně opakuje právě probíhající kolo; nevynechává další kroky.
 - Každé kolo začíná na nule. Restart nerozšiřuje historii o nedohrané kolo. Výsledky jsou jen v paměti této aktivity; nová výzva nebo potvrzené přepnutí je vymaže.
 - Přepnutí z rozehrané aktivity vyžaduje potvrzení. Po znovunačtení stránky se dílna otevírá od začátku.
+- Během čtení a tvoření se skrytá aréna nevykresluje. Nezměněné skóre se znovu nevytváří v DOM. Systémová preference omezeného pohybu vypíná třesení, celoplošné záblesky a dekorativní animace; pohyb hráčů zůstává zachovaný.
 
 `manifest.webmanifest` má orientaci `any`, aby čtení a tvoření nebylo nuceně otočené. Přidání na plochu a chování lišt závisí na prohlížeči a zařízení. Není přítomen service worker, proto nelze slibovat offline dostupnost webové instalace po pouhém načtení stránky. Místní HTML na PC je samostatné.
 
@@ -49,7 +52,9 @@ Ve scénáři **Změň konec příběhu** vzniká pomoc a domluva postav až v t
 - `CHANGELOG.md` – rozsah změn.
 - `TEST_REPORT.md` – provedené kontroly a neověřená místa.
 - `tests/test_state.js` – jednotkové testy v Node VM s atrapou DOM.
+- `tests/test_integrity.js` – kontrola vloženého skriptu, jedinečných ID, souborů a manifestu.
 - `tests/test_workshop.py` – připravený browserový průchod přes Playwright.
+- `.github/workflows/test.yml` – automatická kontrola logiky a integrity při pull requestu a změně `main`.
 
 Tisknutelná metodika a podrobnější pracovní materiály jsou dodány samostatně jako dokumenty. Aplikace na ně není síťově závislá.
 
@@ -59,15 +64,18 @@ Jednotkové testy bez dalších balíčků:
 
 ```bash
 node tests/test_state.js
+node tests/test_integrity.js
 ```
 
-Připravené browserové testy vyžadují Python, Playwright a Chromium v `/usr/bin/chromium`:
+Připravené browserové testy vyžadují Python, Playwright a Chromium (výchozí cesta `/usr/bin/chromium`, lze nastavit `PULZICI_CHROMIUM_PATH`):
 
 ```bash
 python3 tests/test_workshop.py
 ```
 
-Lokální automatizovaný browserový test se v prostředí přípravy nemohl spustit kvůli systémovému zákazu vytvoření socketu. Ve veřejné verzi 1.2 byly následně přes cloudový Chrome ověřeny načtení stránky, příprava výzvy, spuštění nácviku, zvětšení arény a návrat; ve verzi 1.2.1 také viditelné a průběžně aktualizované skóre v běžné i zvětšené aréně. Přesný rozsah ověření verze 1.2.2 uvádí `TEST_REPORT.md`. Skutečný Safari na iPhonu, Chrome na Androidu, Chrome/Edge na cílovém Windows a používané gamepady zůstávají k přejímacímu ověření.
+Bez `PULZICI_TEST_URL` browserový test načítá místní HTML. Pro kontrolu nasazené stránky nastavte tuto proměnnou na její úplnou URL. Test používá cílené řízení stavu pro ověření přechodů; ruční průchod v prohlížeči doplňuje kontrolu skutečného hraní.
+
+Rozsah auditu, výsledky automatických kontrol a limity ověření uvádí `TEST_REPORT.md`. Skutečný Safari na iPhonu, Chrome na Androidu, Chrome/Edge na cílovém Windows, fyzické gamepady a stránkování tisku zůstávají samostatnými přejímacími kontrolami. Žádný jednotkový test tyto kontroly nenahrazuje.
 
 ## Původ verze
 
